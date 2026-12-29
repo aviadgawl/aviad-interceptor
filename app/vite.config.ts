@@ -111,6 +111,11 @@ const config = async ({ mode }) => {
         { find: "@firebase/database", replacement: firebaseShim("database") },
         { find: "@firebase/storage", replacement: firebaseShim("storage") },
         { find: "@firebase/functions", replacement: firebaseShim("functions") },
+        // curlconverter hardcodes /tree-sitter*.wasm at origin root; remap for GitHub Pages base
+        {
+          find: /curlconverter\/dist\/src\/shell\/(webParser|Parser)\.js$/,
+          replacement: path.resolve(__dirname, "src/shims/curlconverter-web-parser.ts"),
+        },
       ],
     },
     optimizeDeps: {
