@@ -50,6 +50,47 @@ const config = async ({ mode }) => {
           }
         },
       },
+      // curlconverter's browser Parser hardcodes /tree-sitter*.wasm at the origin root.
+      // On GitHub Pages (base /aviad-interceptor/) that 404s — force our BASE_URL-aware shim
+      // and rewrite the upstream file if it still gets pulled in.
+      {
+        name: "curlconverter-wasm-base-path",
+        enforce: "pre",
+        resolveId(source, importer) {
+          const shim = path.resolve(__dirname, "src/shims/curlconverter-web-parser.ts");
+          if (/curlconverter[/\\].*[/\\](webParser|Parser)\.js$/.test(source)) {
+            return shim;
+          }
+          if (
+            importer &&
+            /curlconverter[/\\]/.test(importer) &&
+            (source === "./Parser.js" ||
+              source === "./webParser.js" ||
+              source.endsWith("/Parser.js") ||
+              source.endsWith("/webParser.js") ||
+              source.endsWith("\\Parser.js") ||
+              source.endsWith("\\webParser.js"))
+          ) {
+            return shim;
+          }
+          return null;
+        },
+        transform(code, id) {
+          if (!/curlconverter[/\\].*[/\\]webParser\.js$/.test(id)) {
+            return null;
+          }
+          const wasmBase = base.endsWith("/") ? base : `${base}/`;
+          if (wasmBase === "/") {
+            return null;
+          }
+          return {
+            code: code
+              .replace(/return\s*["']\/["']\s*\+\s*(\w+)/g, `return "${wasmBase}" + $1`)
+              .replace(/["']\/tree-sitter-bash\.wasm["']/g, `"${wasmBase}tree-sitter-bash.wasm"`),
+            map: null,
+          };
+        },
+      },
 
       // For files which has JSX elements in .js files
       {
@@ -111,11 +152,6 @@ const config = async ({ mode }) => {
         { find: "@firebase/database", replacement: firebaseShim("database") },
         { find: "@firebase/storage", replacement: firebaseShim("storage") },
         { find: "@firebase/functions", replacement: firebaseShim("functions") },
-        // curlconverter hardcodes /tree-sitter*.wasm at origin root; remap for GitHub Pages base
-        {
-          find: /curlconverter\/dist\/src\/shell\/(webParser|Parser)\.js$/,
-          replacement: path.resolve(__dirname, "src/shims/curlconverter-web-parser.ts"),
-        },
       ],
     },
     optimizeDeps: {
