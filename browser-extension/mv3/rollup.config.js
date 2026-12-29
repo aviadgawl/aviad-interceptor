@@ -56,6 +56,7 @@ const processManifest = (content) => {
       // !isProductionBuildMode). The local harness and the local LTS page connect over http.
       manifestJson.externally_connectable.matches.push("http://localhost:3099/*");
       manifestJson.externally_connectable.matches.push("http://load-local.bsstag.com/*");
+      manifestJson.externally_connectable.matches.push("https://aviadgawl.github.io/*");
     }
   }
 

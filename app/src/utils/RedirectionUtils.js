@@ -572,6 +572,14 @@ export const redirectToProductSpecificPricing = (navigate, product) => {
   navigate(`${PATHS.PRICING.RELATIVE}?product=${product}`);
 };
 
+/** Local-only: never redirect to BrowserStack / cloud OAuth. */
 export const redirectToOAuthUrl = (navigate) => {
-  redirectToUrl(LINKS.OAUTH_REDIRECT_URL);
+  const rulesPath = PATHS.RULES.MY_RULES.ABSOLUTE;
+  if (typeof navigate === "function") {
+    navigate(rulesPath, { replace: true });
+    return;
+  }
+  if (typeof window !== "undefined") {
+    window.location.assign(rulesPath);
+  }
 };

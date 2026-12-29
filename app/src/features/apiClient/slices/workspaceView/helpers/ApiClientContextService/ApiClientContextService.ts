@@ -3,7 +3,6 @@ import { NativeError } from "errors/NativeError";
 import { ApiClientRepositoryInterface } from "features/apiClient/helpers/modules/sync/interfaces";
 import { ErroredRecord } from "features/apiClient/helpers/modules/sync/local/services/types";
 import { ApiClientLocalRepository } from "features/apiClient/helpers/modules/sync/local";
-import { ApiClientCloudRepository } from "features/apiClient/helpers/modules/sync/cloud";
 import localStoreRepository from "features/apiClient/helpers/modules/sync/localStore/ApiClientLocalStorageRepository";
 import { RQAPI } from "features/apiClient/types";
 import { WorkspaceType } from "features/workspaces/types";
@@ -113,17 +112,8 @@ class ApiClientContextService {
       throw new Error("Local workspace must have rootPath");
     }
 
-    if (!user.loggedIn) {
-      return localStoreRepository as ApiClientRepositoryInterface;
-    }
-
-    const userId = user.uid;
-    return new ApiClientCloudRepository({
-      uid: userId,
-      //@ts-ignore
-      // Ignoring workpspaceId being null for now
-      teamId: workspaceId,
-    }) as ApiClientRepositoryInterface;
+    // Local-only: always use IndexedDB, never Firebase cloud repository
+    return localStoreRepository as ApiClientRepositoryInterface;
   }
 
   private createStore(workspaceId: ApiClientFeatureContext["workspaceId"]): ApiClientFeatureContext["store"] {

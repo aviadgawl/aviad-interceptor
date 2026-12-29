@@ -6,15 +6,12 @@ import { getAppMode, getIsSecondarySidebarCollapsed, getNetworkSessionSaveInProg
 
 import { PrimarySidebarLink } from "./components/PrimarySidebarLink/PrimarySidebarLink";
 import { PrimarySidebarItem } from "../type";
-import InviteButton from "./components/InviteButton/InviteButton";
 import PATHS from "config/constants/sub/paths";
 //@ts-ignore
 import { CONSTANTS as GLOBAL_CONSTANTS } from "@requestly/requestly-core";
 import { isFeatureCompatible } from "utils/CompatibilityUtils";
 import FEATURES from "config/constants/sub/features";
 import { useFeatureIsOn } from "@growthbook/growthbook-react";
-import JoinSlackButton from "./components/JoinSlackButton/JoinSlackButton";
-import useFetchSlackInviteVisibility from "components/misc/SupportPanel/useSlackInviteVisibility";
 import { SidebarToggleButton } from "componentsV2/SecondarySidebar/components/SidebarToggleButton/SidebarToggleButton";
 import APP_CONSTANTS from "config/constants";
 import { useCheckLocalSyncSupport } from "features/apiClient/helpers/modules/sync/useCheckLocalSyncSupport";
@@ -64,8 +61,6 @@ export const PrimarySidebar: React.FC = () => {
   const appMode = useSelector(getAppMode);
   const isSavingNetworkSession = useSelector(getNetworkSessionSaveInProgress);
   const isSecondarySidebarCollapsed = useSelector(getIsSecondarySidebarCollapsed);
-  const isSlackConnectFeatureEnabled = useFeatureIsOn("slack_connect");
-  const isSlackInviteVisible = useFetchSlackInviteVisibility();
   const isLocalSyncEnabled = useCheckLocalSyncSupport();
 
   const isDesktopSessionsCompatible =
@@ -134,7 +129,8 @@ export const PrimarySidebar: React.FC = () => {
         title: "Files",
         path: PATHS.MOCK_SERVER.INDEX,
         icon: <img src={FilesIcon} alt="files" />,
-        display: true,
+        // Local-only: hosted mock server requires Firebase — hide
+        display: false,
         tooltipContent: (
           <>
             Quickly upload JSON, JS, or CSS files and serve them as mock API endpoints to test your frontend without any
@@ -160,7 +156,8 @@ export const PrimarySidebar: React.FC = () => {
             <img src={SessionsIcon} alt="sessions" />
           </Tooltip>
         ),
-        display: true,
+        // Local-only: cloud session library requires Firebase — keep draft/local paths only via rules
+        display: false,
       },
     };
 
@@ -207,10 +204,8 @@ export const PrimarySidebar: React.FC = () => {
       <ul>
         {isLocalSyncEnabled ? renderSidebarItems(LocalWorkspaceSidebarOrder) : renderSidebarItems(defaultSidebarOrder)}
       </ul>
-      <div className="primary-sidebar-bottom-btns">
-        {isSlackConnectFeatureEnabled && isSlackInviteVisible && <JoinSlackButton />}
-        {!isLocalSyncEnabled && <InviteButton />}
-      </div>
+      {/* Local-only: hide Slack invite and team invite CTAs */}
+      <div className="primary-sidebar-bottom-btns" />
     </div>
   );
 };

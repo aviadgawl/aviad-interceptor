@@ -1,10 +1,4 @@
 import React, { ComponentType } from "react";
-import { useSelector } from "react-redux";
-// UTILS
-import { getUserAuthDetails } from "store/slices/global/user/selectors";
-// SUB COMPONENTS
-import LoginRequiredCTA from "../LoginRequiredCTA";
-import PremiumRequiredCTA from "../../payments/PremiumRequiredCTA";
 
 interface Props<P = {}> {
   component: ComponentType<P>;
@@ -14,31 +8,18 @@ interface Props<P = {}> {
   hardRedirect?: boolean;
 }
 
+/** Local-only: no login wall — always render the target component. */
 function ProtectedRoute<P>({
   component: Component,
-  premiumRequired,
-  premiumMessage,
-  routeSrc,
-  hardRedirect = false,
+  premiumRequired: _premiumRequired,
+  premiumMessage: _premiumMessage,
+  routeSrc: _routeSrc,
+  hardRedirect: _hardRedirect = false,
   ...rest
 }: Props<P> & Partial<P>) {
-  // Global State
-  const user = useSelector(getUserAuthDetails);
-  const isPremiumUser = !!user.details?.isPremium;
-
   return (
     <React.Fragment>
-      {user.loggedIn ? (
-        premiumRequired && !isPremiumUser ? (
-          <PremiumRequiredCTA message={premiumMessage} />
-        ) : (
-          <Component {...(rest as P)} />
-        )
-      ) : (
-        <>
-          <LoginRequiredCTA src={routeSrc} hardRedirect={hardRedirect} />
-        </>
-      )}
+      <Component {...(rest as P)} />
     </React.Fragment>
   );
 }

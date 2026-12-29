@@ -185,56 +185,19 @@ export default function HeaderUser() {
     }
   };
 
+  // Local-only: no sign-in / upgrade CTAs
   return hideUserDropDown ? null : (
     <section>
       {user.loggedIn && user?.details?.profile ? (
         <Row align="middle" gutter={4} wrap={false}>
           <Col>
-            <ProfileMenu items={menuPropItems} userPhoto={userPhoto} />
-          </Col>
-          <Col>
-            {!isSafariBrowser() && (!planDetails?.planId || !["active", "past_due"].includes(planDetails?.status)) ? (
-              <RQButton
-                type="primary"
-                className="header-upgrade-btn"
-                onClick={() => {
-                  trackUpgradeClicked("header");
-                  dispatch(
-                    globalActions.toggleActiveModal({
-                      modalName: "pricingModal",
-                      newValue: true,
-                      newProps: { selectedPlan: null, source: "header_upgrade_button" },
-                    })
-                  );
-                }}
-              >
-                Upgrade
-              </RQButton>
-            ) : null}
+            <ProfileMenu items={menuPropItems.filter((item) => !["Plans and Billing", "Manage team workspaces", "Sign out"].includes(item.label))} userPhoto={userPhoto} />
           </Col>
         </Row>
-      ) : appMode === GLOBAL_CONSTANTS.APP_MODES.DESKTOP ? (
-        <LoggedOutPopover />
       ) : (
-        <div className="auth-button-group">
-          <RQButton
-            className="layout-header-signup-btn no-drag"
-            onClick={() => {
-              trackLoginButtonClicked(SOURCE.NAVBAR);
-              handleAuthButtonClick(APP_CONSTANTS.AUTH.ACTION_LABELS.LOG_IN);
-            }}
-          >
-            Sign in
-          </RQButton>
-          <RQButton
-            loading={isSignupButtonLoading}
-            type="primary"
-            className="layout-header-signup-btn no-drag"
-            onClick={handleSignupClick}
-          >
-            Sign up
-          </RQButton>
-        </div>
+        <span className="text-gray text-sm no-drag" style={{ padding: "0 8px" }}>
+          Local
+        </span>
       )}
     </section>
   );

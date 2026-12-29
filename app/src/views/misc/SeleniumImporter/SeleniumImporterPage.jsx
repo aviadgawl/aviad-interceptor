@@ -75,31 +75,15 @@ const SeleniumImporterPage = () => {
     });
   };
 
-  const fetchRules = (apiKey) => {
+  const fetchRules = (_apiKey) => {
     setStep2({ inProgress: true, success: false, error: null });
     notifySelenium("STEP_2_IN_PROGRESS");
-    return new Promise((resolve, reject) => {
-      fetch("https://api2.requestly.io/v1/rules", {
-        method: "GET",
-        headers: {
-          "x-api-key": apiKey,
-        },
-      })
-        .then((response) => response.json())
-        .then((result) => {
-          if (result?.success) {
-            notifySelenium("STEP_2_SUCCESS");
-            setStep2({ inProgress: false, success: true, error: null });
-            resolve(result.data);
-          } else {
-            throw new Error("Failed to fetch rules");
-          }
-        })
-        .catch((error) => {
-          notifySelenium("STEP_2_FAIL");
-          setStep2({ inProgress: false, success: false, error });
-          reject(error);
-        });
+    // Local-only: never call api2.requestly.io
+    return new Promise((_resolve, reject) => {
+      const error = new Error("Remote rules API disabled in local-only mode");
+      notifySelenium("STEP_2_FAIL");
+      setStep2({ inProgress: false, success: false, error });
+      reject(error);
     });
   };
 

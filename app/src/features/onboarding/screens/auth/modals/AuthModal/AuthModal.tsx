@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useLayoutEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { Modal } from "antd";
 import { AuthScreen } from "../../AuthScreen";
 import { AuthScreenContextProvider } from "../../context";
@@ -11,9 +10,7 @@ import { DesktopAppAuthScreen } from "../../desktopAppAuth/DesktopAppAuthScreen"
 import { AuthScreenMode } from "../../types";
 import { globalActions } from "store/slices/global/slice";
 import { getUserAuthDetails } from "store/slices/global/user/selectors";
-import { redirectToOAuthUrl } from "utils/RedirectionUtils";
 import { trackAuthModalShownEvent } from "modules/analytics/events/common/auth/authModal";
-import { setRedirectMetadata } from "features/onboarding/utils";
 import "./authModal.scss";
 
 interface AuthModalProps {
@@ -33,7 +30,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   redirectURL = window.location.href,
   callback = () => {},
 }) => {
-  const navigate = useNavigate();
   const appMode = useSelector(getAppMode);
   const dispatch = useDispatch();
   const user = useSelector(getUserAuthDetails);
@@ -62,11 +58,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   }, [isOpen, isWebAppSignup, eventSource]);
 
   useLayoutEffect(() => {
+    // Local-only: never bounce signup to BrowserStack OAuth — close modal instead
     if (isWebAppSignup && isOpen) {
-      setRedirectMetadata({ source: eventSource, redirectURL });
-      redirectToOAuthUrl(navigate);
+      toggleModal(false);
     }
-  }, [isWebAppSignup, isOpen, eventSource, navigate, redirectURL]);
+  }, [isWebAppSignup, isOpen, toggleModal]);
 
   if (isWebAppSignup) {
     return null;

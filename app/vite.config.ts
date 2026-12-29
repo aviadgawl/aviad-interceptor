@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { defineConfig, transformWithEsbuild, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import viteTsconfigPaths from "vite-tsconfig-paths";
@@ -7,6 +9,8 @@ import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 import { getThemeVariables } from "antd/dist/theme";
 import { theme } from "./src/lib/design-system/theme";
+
+const firebaseShim = (mod: string) => path.resolve(__dirname, `src/shims/firebase/${mod}.ts`);
 
 // Either this with vite.config.mjs file or non top-level-import like below
 // import { viteStaticCopy } from "vite-plugin-static-copy";
@@ -18,8 +22,12 @@ const config = async ({ mode }) => {
   const { viteStaticCopy } = await import("vite-plugin-static-copy");
 
   const generateSourcemap = process.env.VITE_GENERATE_SOURCEMAP === "true";
+  // GitHub Pages project site: https://aviadgawl.github.io/aviad-interceptor/
+  // Override with VITE_BASE_PATH=/ for user-site or custom domain root.
+  const base = process.env.VITE_BASE_PATH || "/";
 
   return defineConfig({
+    base,
     define: {
       global: "globalThis",
       "process.env": {
@@ -30,6 +38,18 @@ const config = async ({ mode }) => {
     },
     plugins: [
       nodePolyfills(),
+      // SPA fallback for GitHub Pages (serves index.html for unknown paths via 404.html)
+      {
+        name: "spa-github-pages-404",
+        closeBundle() {
+          const outDir = path.resolve(__dirname, "build");
+          const indexHtml = path.join(outDir, "index.html");
+          const notFoundHtml = path.join(outDir, "404.html");
+          if (fs.existsSync(indexHtml)) {
+            fs.copyFileSync(indexHtml, notFoundHtml);
+          }
+        },
+      },
 
       // For files which has JSX elements in .js files
       {
@@ -76,6 +96,21 @@ const config = async ({ mode }) => {
           find: /^~/,
           replacement: "",
         },
+        // Local-only: redirect all Firebase SDK imports to offline stubs
+        // Exact "firebase" must come before subpath aliases that Vite matches first by specificity
+        { find: /^firebase$/, replacement: path.resolve(__dirname, "src/firebase.js") },
+        { find: "firebase/app", replacement: firebaseShim("app") },
+        { find: "firebase/auth", replacement: firebaseShim("auth") },
+        { find: "firebase/firestore", replacement: firebaseShim("firestore") },
+        { find: "firebase/database", replacement: firebaseShim("database") },
+        { find: "firebase/storage", replacement: firebaseShim("storage") },
+        { find: "firebase/functions", replacement: firebaseShim("functions") },
+        { find: "@firebase/app", replacement: firebaseShim("app") },
+        { find: "@firebase/auth", replacement: firebaseShim("auth") },
+        { find: "@firebase/firestore", replacement: firebaseShim("firestore") },
+        { find: "@firebase/database", replacement: firebaseShim("database") },
+        { find: "@firebase/storage", replacement: firebaseShim("storage") },
+        { find: "@firebase/functions", replacement: firebaseShim("functions") },
       ],
     },
     optimizeDeps: {

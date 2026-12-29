@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Outlet } from "react-router-dom";
 import { isEmpty } from "lodash";
 import { submitAppDetailAttributes } from "utils/AnalyticsUtils.js";
@@ -35,10 +35,7 @@ import { AppUpdateNotifier } from "componentsV2/AppUpdateNotifier/AppUpdateNotif
 
 const { PATHS } = APP_CONSTANTS;
 const App: React.FC = () => {
-  useEffect(() => {
-    // Load features asynchronously when the app renders
-    growthbook.loadFeatures({ autoRefresh: true });
-  }, []);
+  // Local-only: no GrowthBook CDN fetch on boot
 
   usePreLoadRemover();
   useClientStorageService();

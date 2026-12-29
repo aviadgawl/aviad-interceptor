@@ -1,12 +1,7 @@
 {
-  "WEB_URL": "http://localhost:3000",
-  "SESSIONS_URL": "https://localhost:3000/sessions",
-  "OTHER_WEB_URLS": [
-    "https://beta.requestly.io",
-    "https://beta.requestly.com",
-    "https://beta.sessionbear.com",
-    "https://requestly.com"
-  ],
-  "LANDING_PAGE_BASE_URL": "https://beta.requestly.com",
+  "WEB_URL": "https://aviadgawl.github.io/aviad-interceptor",
+  "SESSIONS_URL": "https://aviadgawl.github.io/aviad-interceptor/sessions",
+  "OTHER_WEB_URLS": ["http://localhost:3000"],
+  "LANDING_PAGE_BASE_URL": "https://aviadgawl.github.io/aviad-interceptor",
   "logLevel": "debug"
 }

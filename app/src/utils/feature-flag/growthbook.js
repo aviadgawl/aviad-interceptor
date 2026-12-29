@@ -1,47 +1,29 @@
 import { GrowthBook } from "@growthbook/growthbook";
-import { trackAttr, trackEvent } from "modules/analytics";
-import { buildBasicUserProperties } from "modules/analytics/utils";
 
+/**
+ * Local-only: GrowthBook never talks to cdn.growthbook.io.
+ * Features resolve to defaults / offline values only.
+ */
 export const growthbook = new GrowthBook({
-  apiHost: "https://cdn.growthbook.io",
-  clientKey: process.env.VITE_GROWTHBOOK_CLIENT_KEY,
   enableDevMode: true,
-  trackingCallback: (experiment, result) => {
-    trackEvent("experiment_assigned", { id: experiment.key, value: result.value });
-  },
-  onFeatureUsage: (featureKey, result) => {
-    const attrName = `x_flag_${featureKey}`;
-    trackAttr(attrName, result?.value);
-  },
 });
 
-export const initGrowthbook = (user, userAttributes) => {
-  let id = null;
-  let email = null;
+// Block any accidental network load
+growthbook.loadFeatures = async () => undefined;
+growthbook.refreshFeatures = async () => undefined;
 
-  if (user) {
-    const userData = buildBasicUserProperties(user);
-
-    id = userData?.uid;
-    email = userData?.email;
-  }
-
-  initGrowthbookAttributes(id, email, userAttributes);
+export const initGrowthbook = (_user, userAttributes) => {
+  initGrowthbookAttributes(null, null, userAttributes);
 };
 
-// Hard Reset Growthbook Attributes.
-// id & email kept here so no one can spoof if email by changing in local storage.
 export const initGrowthbookAttributes = (id, email, userAttributes) => {
-  const attributes = {
+  growthbook.setAttributes({
     ...userAttributes,
     id: id,
     email: email,
-  };
-
-  growthbook.setAttributes(attributes);
+  });
 };
 
-// Updates Growthbook attributes after every change in redux/local storage store
 export const updateGrowthbookAttributes = (newAttributes = {}) => {
   const attributes = { ...growthbook.getAttributes(), ...newAttributes };
   growthbook.setAttributes(attributes);

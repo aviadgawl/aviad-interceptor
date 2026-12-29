@@ -1,45 +1,26 @@
-import { useEffect, useRef } from "react";
-import { useSelector } from "react-redux";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAppMode } from "store/selectors";
-import { getUserAuthDetails } from "store/slices/global/user/selectors";
 import { Spin } from "antd";
 import { LoadingOutlined } from "@ant-design/icons";
-import { redirectToHome, redirectToOAuthUrl } from "utils/RedirectionUtils";
-import { setRedirectMetadata } from "features/onboarding/utils";
+import PATHS from "config/constants/sub/paths";
 import "./bstackAuthStart.scss";
 
+/** Local-only: never start BrowserStack OAuth — send users to rules instead. */
 export const BStackAuthStart = () => {
   const navigate = useNavigate();
 
-  const appMode = useSelector(getAppMode);
-  const user = useSelector(getUserAuthDetails);
-
-  const params = useRef(new URLSearchParams(window.location.search));
-
   useEffect(() => {
-    const redirectURI = params.current.get("redirectURI");
-    if (redirectURI) {
-      setRedirectMetadata({ source: "browserstack_auth_start", redirectURL: redirectURI });
-    }
-    if (user.loggedIn) {
-      redirectToHome(appMode, navigate);
-      return;
-    }
-    redirectToOAuthUrl(navigate);
-  }, [user.loggedIn, navigate, appMode]);
+    navigate(PATHS.RULES.MY_RULES.ABSOLUTE, { replace: true });
+  }, [navigate]);
 
   return (
     <div className="rq-bstack-auth-start-view">
       <div className="rq-bstack-auth-start-view__content">
         <div className="rq-bstack-auth-start-view__content-title">
-          {" "}
           <Spin indicator={<LoadingOutlined spin />} />
-          Redirecting...
+          Opening local app...
         </div>
-        <div className="rq-bstack-auth-start-view__content-description">
-          Please wait while we are getting things ready for you.
-        </div>
+        <div className="rq-bstack-auth-start-view__content-description">BrowserStack sign-in is disabled.</div>
       </div>
     </div>
   );

@@ -1,6 +1,2 @@
-import { useSearchParams } from "react-router-dom";
-
-export const useIsAuthSkipped = () => {
-  const [searchParams] = useSearchParams();
-  return searchParams.get("skip_auth") === "true";
-};
+/** Local-only: auth is always skipped — no sign-in required. */
+export const useIsAuthSkipped = () => true;

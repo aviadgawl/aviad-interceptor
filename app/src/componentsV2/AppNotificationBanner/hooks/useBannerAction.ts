@@ -5,14 +5,11 @@ import { globalActions } from "store/slices/global/slice";
 import { redirectToUrl } from "utils/RedirectionUtils";
 import { getUserAuthDetails } from "store/slices/global/user/selectors";
 import LINKS from "config/constants/sub/links";
+import PATHS from "config/constants/sub/paths";
 import { httpsCallable, getFunctions } from "firebase/functions";
 import { toast } from "utils/Toast";
 import { trackCheckoutFailedEvent, trackCheckoutInitiated } from "modules/analytics/events/misc/business/checkout";
 import STORAGE from "config/constants/sub/storage";
-import { CONSTANTS as GLOBAL_CONSTANTS } from "@requestly/requestly-core";
-import { getAppMode } from "store/selectors";
-import { setRedirectMetadata } from "features/onboarding/utils";
-import { SOURCE } from "modules/analytics/events/common/constants";
 
 export const useBannerAction = (
   actions: BANNER_ACTIONS[],
@@ -20,7 +17,6 @@ export const useBannerAction = (
 ): BannerActionConfig[] => {
   const dispatch = useDispatch();
   const user = useSelector(getUserAuthDetails);
-  const appMode = useSelector(getAppMode);
   const firebaseFunction = getFunctions();
 
   const actionMap: Record<BANNER_ACTIONS, BannerActionConfig> = useMemo(
@@ -77,25 +73,9 @@ export const useBannerAction = (
       [BANNER_ACTIONS.MERGE_BSTACK_ACCOUNT]: {
         label: "Sign in",
         type: "primary",
+        // Local-only: BrowserStack OAuth disabled
         onClick: () => {
-          // Brings a web user back to the page they started from. LoginHandler reads and clears
-          // this after the token exchange. Harmless on desktop, where the OAuth flow runs in a
-          // different browser and nothing reads it back.
-          setRedirectMetadata({
-            source: SOURCE.AUTH_MIGRATION_BANNER,
-            redirectURL: window.location.href,
-          });
-
-          if (appMode === GLOBAL_CONSTANTS.APP_MODES.DESKTOP) {
-            // redirectToUrl is window.open(url, "_self"), which would navigate the whole Electron
-            // window away from the app. Hand the URL to the system browser instead.
-            window.RQ?.DESKTOP?.SERVICES?.IPC?.invokeEventInBG("open-external-link", {
-              link: LINKS.OAUTH_REDIRECT_URL,
-            });
-            return;
-          }
-
-          redirectToUrl(LINKS.OAUTH_REDIRECT_URL);
+          redirectToUrl(PATHS.RULES.MY_RULES.ABSOLUTE);
         },
       },
       [BANNER_ACTIONS.REDIRECT_TO_LINKEDIN_FORM]: {
@@ -149,7 +129,7 @@ export const useBannerAction = (
         },
       },
     }),
-    [dispatch, firebaseFunction, user?.details?.planDetails, setIsRequestAccessModalOpen, appMode]
+    [dispatch, firebaseFunction, user?.details?.planDetails, setIsRequestAccessModalOpen]
   );
 
   return actions.map((action) => actionMap[action]).filter(Boolean);

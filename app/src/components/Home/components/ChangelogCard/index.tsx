@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Col, Row, Typography, Spin } from "antd";
 import { m, AnimatePresence } from "framer-motion";
 import { ChangeLogType, Changelog } from "components/Home/types";
-import Logger from "lib/logger";
 import { trackHomeChangeLogNotLoaded, trackHomeWhatsNewClicked } from "components/Home/analytics";
 import "./changelogCard.scss";
 
@@ -12,21 +11,10 @@ export const ChangeLogCard: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetch("https://requestly.tech/api/mockv2/v1/rq-changelog?teamId=LmyapmzY39XTFXvua6eX")
-      .then((res) => {
-        console.log({ res });
-        return res.json();
-      })
-      .then((data) => {
-        setLogs(data);
-      })
-      .catch((err) => {
-        Logger.log(err);
-        trackHomeChangeLogNotLoaded();
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+    // Local-only: no remote changelog fetch
+    setLogs([]);
+    setIsLoading(false);
+    trackHomeChangeLogNotLoaded();
   }, []);
 
   return (

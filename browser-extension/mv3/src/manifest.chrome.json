@@ -6,7 +6,13 @@
   "incognito": "spanning",
   "content_scripts": [
     {
-      "matches": ["*://*.requestly.in/*", "*://*.requestly.io/*", "*://requestly.com/*"],
+      "matches": [
+        "*://*.requestly.in/*",
+        "*://*.requestly.io/*",
+        "*://requestly.com/*",
+        "https://aviadgawl.github.io/*",
+        "http://localhost:3000/*"
+      ],
       "js": ["app.cs.js"],
       "run_at": "document_start"
     },
@@ -22,7 +28,12 @@
   },
   "externally_connectable": {
     "ids": ["khkpfminnhkjeabcnhpjcfhegbbodpjk"],
-    "matches": ["https://*.bsstag.com/*", "https://*.browserstack.com/*"]
+    "matches": [
+      "https://*.bsstag.com/*",
+      "https://*.browserstack.com/*",
+      "https://aviadgawl.github.io/*",
+      "http://localhost:3000/*"
+    ]
   },
   "web_accessible_resources": [
     {
