@@ -21,6 +21,8 @@
         window.location.hostname !== "beta.requestly.io" &&
         window.location.hostname !== "app.beta.requestly.com" &&
         window.location.hostname !== "localhost" &&
+        window.location.hostname !== "aviadgawl.github.io" &&
+        !window.location.hostname.endsWith(".github.io") &&
         !window.location.hostname.startsWith("requestly-dev") &&
         isNaN(parseInt(window.location.hostname.replace(/\./g, ""))) // dumb check for an IP (or any number really)
       ) {
